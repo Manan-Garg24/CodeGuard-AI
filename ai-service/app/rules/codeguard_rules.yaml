@@ -1,0 +1,77 @@
+rules:
+  - id: codeguard-js-eval
+    patterns:
+      - pattern: eval(...)
+    message: Avoid eval() because executing dynamic strings can lead to code injection.
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      owasp: "A03:2021 - Injection"
+
+  - id: codeguard-js-innerhtml
+    patterns:
+      - pattern: $EL.innerHTML = $VAL
+    message: Assigning untrusted values to innerHTML can introduce Cross-Site Scripting (XSS).
+    severity: ERROR
+    languages: [javascript, typescript]
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      owasp: "A03:2021 - Injection"
+
+  - id: codeguard-js-child-process-exec
+    patterns:
+      - pattern: child_process.exec(...)
+    message: child_process.exec spawns a shell; prefer execFile or spawn with argument arrays to avoid command injection.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021 - Injection"
+
+  - id: codeguard-py-eval-exec
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    message: Avoid eval()/exec() on untrusted input as it allows arbitrary code execution.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      owasp: "A03:2021 - Injection"
+
+  - id: codeguard-py-subprocess-shell-true
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: subprocess with shell=True can allow OS command injection if arguments are user-controlled.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021 - Injection"
+
+  - id: codeguard-py-yaml-unsafe-load
+    pattern: yaml.load($DATA)
+    message: yaml.load() without SafeLoader can execute arbitrary Python objects; use yaml.safe_load().
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+
+  - id: codeguard-weak-md5-hash
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: crypto.createHash("md5")
+    message: MD5 is cryptographically broken for security checks or passwords; use SHA-256 or bcrypt/Argon2.
+    severity: WARNING
+    languages: [python, javascript, typescript]
+    metadata:
+      category: security
+      cwe: "CWE-328"
+      owasp: "A02:2021 - Cryptographic Failures"
